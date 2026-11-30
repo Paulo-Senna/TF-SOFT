@@ -7,9 +7,8 @@ import org.junit.Test;
 /**
  * Testes da classe Tarefa.
  *é a entidade central do sistema. Se a validação falhar,
- * entram dados inválidos no banco; se estaAtrasada() errar, o super usuário
- * recebe uma visão falsa das tarefas dos subordinados; se editar() alterar
- * pela metade, a tarefa fica corrompida.
+ * entram dados inválidos; se estaAtrasada() errar, o usuário
+ * recebe uma visão falsa das tarefas.
  */
 public class TarefaTest {
     private static final LocalDate HOJE = LocalDate.of(2026, 11, 20);
@@ -18,34 +17,32 @@ public class TarefaTest {
 
     @Before
     public void criarTarefa() {
-        tarefa = new Tarefa(1, "Estudar", "Capítulo 3", HOJE, Prioridade.ALTA,
-                Recorrencia.NENHUMA, "Escola");
+        tarefa = new Tarefa(1, "Estudar", HOJE, Prioridade.ALTA,
+                Recorrencia.NENHUMA);
     }
 
     @Test
     public void criarGuardaOsDadosEComecaPendente() {
         assertEquals(1, tarefa.getId());
         assertEquals("Estudar", tarefa.getTitulo());
-        assertEquals("Capítulo 3", tarefa.getDescricao());
         assertEquals(HOJE, tarefa.getPrazo());
         assertEquals(Prioridade.ALTA, tarefa.getPrioridade());
-        assertEquals("Escola", tarefa.getPasta());
         assertEquals("Pendente", tarefa.getStatus());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void tituloVazioLancaErro() {
-        new Tarefa(1, "   ", "", HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA, "Geral");
+        new Tarefa(1, "   ", HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void tituloCom101CaracteresLancaErro() {
-        new Tarefa(1, "a".repeat(101), "", HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA, "Geral");
+        new Tarefa(1, "a".repeat(101), HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void prazoNuloLancaErro() {
-        new Tarefa(1, "Estudar", "", null, Prioridade.BAIXA, Recorrencia.NENHUMA, "Geral");
+        new Tarefa(1, "Estudar", null, Prioridade.BAIXA, Recorrencia.NENHUMA);
     }
 
     @Test
@@ -65,40 +62,29 @@ public class TarefaTest {
     }
 
     @Test
-    public void editarAlteraTituloPrazoEPrioridade() {
-        tarefa.editar("Revisar", "", HOJE.plusDays(2), Prioridade.BAIXA);
-
-        assertEquals("Revisar", tarefa.getTitulo());
-        assertEquals(HOJE.plusDays(2), tarefa.getPrazo());
-        assertEquals(Prioridade.BAIXA, tarefa.getPrioridade());
-    }
-
-    @Test
-    public void editarComDadoInvalidoNaoAlteraNada() {
-        try {
-            tarefa.editar("", "nova", HOJE.plusDays(5), Prioridade.BAIXA);
-            fail("Deveria lançar erro");
-        } catch (IllegalArgumentException e) {
-            assertEquals("Estudar", tarefa.getTitulo());
-            assertEquals(HOJE, tarefa.getPrazo());
-        }
-    }
-
-    @Test
-    public void proximaOcorrenciaMantemPastaEMudaPrazo() {
-        Tarefa semanal = new Tarefa(1, "Treino", "", HOJE, Prioridade.MEDIA,
-                Recorrencia.SEMANAL, "Esporte");
+    public void proximaOcorrenciaMantemDadosEMudaPrazo() {
+        Tarefa semanal = new Tarefa(1, "Treino", HOJE, Prioridade.MEDIA,
+                Recorrencia.SEMANAL);
 
         Tarefa proxima = semanal.criarProximaOcorrencia(2);
 
         assertEquals(2, proxima.getId());
+        assertEquals("Treino", proxima.getTitulo());
+        assertEquals(Prioridade.MEDIA, proxima.getPrioridade());
+        assertEquals(Recorrencia.SEMANAL, proxima.getRecorrencia());
         assertEquals(HOJE.plusWeeks(1), proxima.getPrazo());
-        assertEquals("Esporte", proxima.getPasta());
         assertEquals("Pendente", proxima.getStatus());
     }
 
     @Test
     public void tarefaSemRecorrenciaNaoTemProximaOcorrencia() {
         assertNull(tarefa.criarProximaOcorrencia(2));
+    }
+
+    @Test
+    public void recorrenciaSomaUmDiaUmaSemanaOuUmMes() {
+        assertEquals(LocalDate.of(2026, 11, 21), Recorrencia.DIARIA.proximaData(HOJE));
+        assertEquals(LocalDate.of(2026, 11, 27), Recorrencia.SEMANAL.proximaData(HOJE));
+        assertEquals(LocalDate.of(2026, 12, 20), Recorrencia.MENSAL.proximaData(HOJE));
     }
 }

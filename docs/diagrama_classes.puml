@@ -1,0 +1,74 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Gerenciador de Rotina - Diagrama de Classes
+
+class Main {
+  - {static} gerenciador : GerenciadorTarefas
+  + {static} main(args : String[]) : void
+}
+
+class GerenciadorTarefas {
+  - tarefas : List<Tarefa>
+  - proximoId : int
+  + adicionar(titulo : String, prazo : LocalDate, prioridade : Prioridade, recorrencia : Recorrencia) : Tarefa
+  + buscar(id : int) : Tarefa
+  + remover(id : int) : void
+  + listar() : List<Tarefa>
+  + listarAtrasadas(hoje : LocalDate) : List<Tarefa>
+  + concluir(id : int) : Tarefa
+}
+
+class Tarefa {
+  + {static} TAMANHO_MAX_TITULO : int = 100
+  - id : int
+  - titulo : String
+  - prazo : LocalDate
+  - prioridade : Prioridade
+  - recorrencia : Recorrencia
+  - estado : EstadoTarefa
+  + Tarefa(id : int, titulo : String, prazo : LocalDate, prioridade : Prioridade, recorrencia : Recorrencia)
+  + concluir() : void
+  + getStatus() : String
+  + estaConcluida() : boolean
+  + estaAtrasada(hoje : LocalDate) : boolean
+  + criarProximaOcorrencia(novoId : int) : Tarefa
+  ~ setEstado(estado : EstadoTarefa) : void
+}
+
+abstract class EstadoTarefa <<State>> {
+  + {abstract} getNome() : String
+  + concluir(tarefa : Tarefa) : void
+}
+
+class Pendente {
+  + getNome() : String
+  + concluir(tarefa : Tarefa) : void
+}
+
+class Concluida {
+  + getNome() : String
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum Recorrencia {
+  NENHUMA
+  DIARIA
+  SEMANAL
+  MENSAL
+  + proximaData(data : LocalDate) : LocalDate
+}
+
+Main --> "1" GerenciadorTarefas
+GerenciadorTarefas *-- "0..*" Tarefa
+Tarefa *-- "1" EstadoTarefa
+EstadoTarefa <|-- Pendente
+EstadoTarefa <|-- Concluida
+Tarefa --> "1" Prioridade
+Tarefa --> "1" Recorrencia
+@enduml

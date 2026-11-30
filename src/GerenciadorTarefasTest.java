@@ -27,9 +27,9 @@ public class GerenciadorTarefasTest {
     public void criarTresTarefas() {
         g = new GerenciadorTarefas();
         // cadastradas fora de ordem de propósito
-        amanha = g.adicionar("Amanhã", "", HOJE.plusDays(1), Prioridade.ALTA, Recorrencia.NENHUMA, "Geral");
-        hoje = g.adicionar("Hoje", "", HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA, "Escola");
-        vencida = g.adicionar("Vencida", "", HOJE.minusDays(1), Prioridade.BAIXA, Recorrencia.NENHUMA, "Geral");
+        amanha = g.adicionar("Amanhã", HOJE.plusDays(1), Prioridade.ALTA, Recorrencia.NENHUMA);
+        hoje = g.adicionar("Hoje", HOJE, Prioridade.BAIXA, Recorrencia.NENHUMA);
+        vencida = g.adicionar("Vencida", HOJE.minusDays(1), Prioridade.BAIXA, Recorrencia.NENHUMA);
     }
 
     @Test
@@ -52,16 +52,6 @@ public class GerenciadorTarefasTest {
     }
 
     @Test
-    public void editarAlteraTituloPrazoEPrioridadeDaTarefaBuscada() {
-        g.editar(hoje.getId(), "Hoje revisado", "", HOJE.plusDays(3), Prioridade.ALTA);
-
-        Tarefa editada = g.buscar(hoje.getId());
-        assertEquals("Hoje revisado", editada.getTitulo());
-        assertEquals(HOJE.plusDays(3), editada.getPrazo());
-        assertEquals(Prioridade.ALTA, editada.getPrioridade());
-    }
-
-    @Test
     public void listarOrdenaPorPrazo() {
         List<Tarefa> lista = g.listar();
 
@@ -72,37 +62,12 @@ public class GerenciadorTarefasTest {
 
     @Test
     public void noMesmoDiaMaiorPrioridadeVemPrimeiro() {
-        g.adicionar("Urgente", "", HOJE, Prioridade.ALTA, Recorrencia.NENHUMA, "Geral");
+        g.adicionar("Urgente", HOJE, Prioridade.ALTA, Recorrencia.NENHUMA);
 
         List<Tarefa> lista = g.listar();
 
         assertEquals("Urgente", lista.get(1).getTitulo());
         assertEquals("Hoje", lista.get(2).getTitulo());
-    }
-
-    @Test
-    public void filtrarPorStatusIgnoraMaiusculasEEspacos() {
-        g.concluir(hoje.getId());
-
-        List<Tarefa> concluidas = g.filtrarPorStatus("  concluída ");
-
-        assertEquals(1, concluidas.size());
-        assertEquals("Hoje", concluidas.get(0).getTitulo());
-        assertEquals(2, g.filtrarPorStatus("Pendente").size());
-    }
-
-    @Test
-    public void filtrarPorPrioridadeDevolveSoAPrioridadeEscolhida() {
-        assertEquals(1, g.filtrarPorPrioridade(Prioridade.ALTA).size());
-        assertEquals(2, g.filtrarPorPrioridade(Prioridade.BAIXA).size());
-    }
-
-    @Test
-    public void filtrarPorPastaDevolveSoAsTarefasDaPasta() {
-        List<Tarefa> escola = g.filtrarPorPasta("escola");
-
-        assertEquals(1, escola.size());
-        assertEquals("Hoje", escola.get(0).getTitulo());
     }
 
     @Test
@@ -116,7 +81,7 @@ public class GerenciadorTarefasTest {
 
     @Test
     public void concluirTarefaRecorrenteCriaAProximaComNovoId() {
-        Tarefa mensal = g.adicionar("Aluguel", "", HOJE, Prioridade.ALTA, Recorrencia.MENSAL, "Geral");
+        Tarefa mensal = g.adicionar("Aluguel", HOJE, Prioridade.ALTA, Recorrencia.MENSAL);
 
         Tarefa proxima = g.concluir(mensal.getId());
 

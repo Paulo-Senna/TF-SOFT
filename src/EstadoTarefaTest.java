@@ -17,8 +17,8 @@ public class EstadoTarefaTest {
 
     @Before
     public void criarTarefa() {
-        tarefa = new Tarefa(1, "Estudar", "", LocalDate.of(2026, 11, 20),
-                Prioridade.MEDIA, Recorrencia.NENHUMA, "Geral");
+        tarefa = new Tarefa(1, "Estudar", LocalDate.of(2026, 11, 20),
+                Prioridade.MEDIA, Recorrencia.NENHUMA);
     }
 
     @Test
@@ -33,16 +33,5 @@ public class EstadoTarefaTest {
     public void concluirDuasVezesLancaErro() {
         tarefa.concluir();
         tarefa.concluir();
-    }
-
-    @Test
-    public void porNomeRecriaCadaEstado() {
-        assertTrue(EstadoTarefa.porNome("Pendente") instanceof Pendente);
-        assertTrue(EstadoTarefa.porNome("Concluída") instanceof Concluida);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void porNomeDesconhecidoLancaErro() {
-        EstadoTarefa.porNome("Em andamento");
     }
 }

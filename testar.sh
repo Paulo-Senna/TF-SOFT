@@ -6,7 +6,7 @@ set -e
 rm -rf out && mkdir -p out
 javac --release 17 -encoding UTF-8 -cp "lib/*" -d out src/*.java
 if [ -z "$1" ]; then
-  TESTES="TarefaTest EstadoTarefaTest RecorrenciaTest GerenciadorTarefasTest PessoaTest SuperUsuarioTest BancoDadosTest TerminalTest"
+  TESTES="TarefaTest EstadoTarefaTest GerenciadorTarefasTest"
 else
   TESTES="$1"
 fi

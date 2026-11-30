@@ -2,10 +2,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-// lista de tarefas de uma pessoa, com as operações sobre ela.
+// lista de tarefas, com as operações sobre ela.
 public class GerenciadorTarefas {
 
     //PS- ordem padrão: prazo mais próximo primeiro; no mesmo dia, maior prioridade primeiro
@@ -17,17 +16,12 @@ public class GerenciadorTarefas {
     private int proximoId = 1;
 
     // ------------------------------------------------------------ cadastro
-    public Tarefa adicionar(String titulo, String descricao, LocalDate prazo,
-                            Prioridade prioridade, Recorrencia recorrencia, String pasta) {
-        Tarefa tarefa = new Tarefa(proximoId, titulo, descricao, prazo, prioridade, recorrencia, pasta);
-        incluir(tarefa);
-        return tarefa;
-    }
-
-    //PS- coloca uma tarefa já existente na lista/ (carrega o banco)
-    void incluir(Tarefa tarefa) {
+    public Tarefa adicionar(String titulo, LocalDate prazo,
+                            Prioridade prioridade, Recorrencia recorrencia) {
+        Tarefa tarefa = new Tarefa(proximoId, titulo, prazo, prioridade, recorrencia);
         tarefas.add(tarefa);
-        proximoId = Math.max(proximoId, tarefa.getId() + 1);
+        proximoId++;
+        return tarefa;
     }
 
     public Tarefa buscar(int id) {
@@ -37,11 +31,6 @@ public class GerenciadorTarefas {
             }
         }
         throw new IllegalArgumentException("Tarefa " + id + " não encontrada.");
-    }
-
-    public void editar(int id, String titulo, String descricao, LocalDate prazo,
-                       Prioridade prioridade) {
-        buscar(id).editar(titulo, descricao, prazo, prioridade);
     }
 
     public void remover(int id) {
@@ -55,28 +44,8 @@ public class GerenciadorTarefas {
         return copia;
     }
 
-    //PS-caps sensitive pra nao dar bo
-    public List<Tarefa> filtrarPorStatus(String status) {
-        return filtrar(t -> t.getStatus().equalsIgnoreCase(status.trim()));
-    }
-
-
-
-    public List<Tarefa> filtrarPorPrioridade(Prioridade prioridade) {
-        return filtrar(t -> t.getPrioridade() == prioridade);
-    }
-
-    public List<Tarefa> filtrarPorPasta(String pasta) {
-        return filtrar(t -> t.getPasta().equalsIgnoreCase(pasta.trim()));
-    }
-
     public List<Tarefa> listarAtrasadas(LocalDate hoje) {
-        return filtrar(t -> t.estaAtrasada(hoje));
-    }
-
-    /** Aplica o critério sobre a lista já ordenada. */
-    private List<Tarefa> filtrar(Predicate<Tarefa> criterio) {
-        return listar().stream().filter(criterio).collect(Collectors.toList());
+        return listar().stream().filter(t -> t.estaAtrasada(hoje)).collect(Collectors.toList());
     }
 
     // ------------------------------------------------------------ status
@@ -90,7 +59,8 @@ public class GerenciadorTarefas {
         tarefa.concluir();
         Tarefa proxima = tarefa.criarProximaOcorrencia(proximoId);
         if (proxima != null) {
-            incluir(proxima);
+            tarefas.add(proxima);
+            proximoId++;
         }
         return proxima;
     }

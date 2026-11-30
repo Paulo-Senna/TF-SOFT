@@ -12,15 +12,4 @@ public abstract class EstadoTarefa {
         throw new IllegalStateException(
                 "Não é possível concluir uma tarefa com status '" + getNome() + "'.");
     }
-
-    public static EstadoTarefa porNome(String nome) {
-        switch (nome) {
-            case Pendente.NOME:
-                return new Pendente();
-            case Concluida.NOME:
-                return new Concluida();
-            default:
-                throw new IllegalArgumentException("Status desconhecido: " + nome);
-        }
-    }
 }
